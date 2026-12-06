@@ -1,5 +1,5 @@
 import {Equipment,reducedSelectableWeight} from './exercise-library.js';
-import {PERFORMANCE_RULES,assessSet} from './performance-rules.js';
+import {PERFORMANCE_RULES,assessSet,completedReducedLoadMeetsTarget} from './performance-rules.js';
 import {isRepExercise,assessmentEquipment,numberInRange,repetitionCount} from './domain-values.js';
 
 /** Optional within-session adjustment relative to the target currently shown for the set. */
@@ -7,7 +7,14 @@ export function evaluateAutoregulation(justCompleted,allSets,appState,exercise,p
   if(!isRepExercise(exercise)||justCompleted?.status!=='COMPLETE')return null;
   const next=(allSets||[]).filter(s=>s.status==='PENDING'&&Number(s.setNumber)>Number(justCompleted.setNumber)).sort((a,b)=>a.setNumber-b.setNumber)[0];
   if(!next||justCompleted?.actualReps==null)return null;
-  const assessment=set=>assessSet(exercise,set,appState,{targetRir:Number(appState?.targetRirMin??1),basis:'CURRENT_SET',allowLastSetException:false,rules:performanceRules});
+  // Reductions concern the load the athlete is actually working with. A
+  // manually lowered load that meets reps and RIR needs no further reduction.
+  const assessment=set=>{
+    const planned=numberInRange(set?.plannedWeightKg),actual=numberInRange(set?.actualWeightKg);
+    const lowered=assessmentEquipment(exercise)!==Equipment.BODYWEIGHT&&planned!=null&&actual!=null&&actual<planned;
+    return assessSet(exercise,lowered?{...set,plannedWeightKg:actual}:set,appState,{targetRir:Number(appState?.targetRirMin??1),basis:'CURRENT_SET',allowLastSetException:false,rules:performanceRules});
+  };
+  if(completedReducedLoadMeetsTarget(exercise,justCompleted,appState,{rules:performanceRules}))return null;
   const current=assessment(justCompleted);if(current.targetMet||current.capacityRatio==null)return null;
   const completed=(allSets||[]).filter(s=>s.status==='COMPLETE'&&Number(s.setNumber)<=Number(justCompleted.setNumber));
   const failures=completed.filter(s=>assessment(s).actionableFailure).length;

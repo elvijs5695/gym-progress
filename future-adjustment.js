@@ -1,5 +1,5 @@
 import {Equipment,reducedSelectableWeight} from './exercise-library.js';
-import {PERFORMANCE_RULES,assessSet} from './performance-rules.js';
+import {PERFORMANCE_RULES,assessSet,completedReducedLoadMeetsTarget} from './performance-rules.js';
 import {isRepExercise,assessmentEquipment,numberInRange,repetitionCount} from './domain-values.js';
 
 /** Optional next-session reduction after actionable failure below the original target. */
@@ -7,7 +7,11 @@ export function evaluateFutureAdjustment(exercise,sets,appState,performanceRules
   if(!isRepExercise(exercise))return null;
   const completed=(sets||[]).filter(x=>x.status==='COMPLETE');if(!completed.length)return null;
   const assessed=completed.map(set=>({set,result:assessSet(exercise,set,appState,{targetRir:Number(appState?.targetRirMin??1),basis:'ORIGINAL_EXERCISE',allowLastSetException:true,rules:performanceRules})}));
-  const actionable=assessed.filter(x=>x.result.actionableFailure);if(!actionable.length)return null;
+  // A later successful set at a lower load resolves the earlier, heavier
+  // failure for reduction advice. Failure at the same/lower load, or a later
+  // failure, remains actionable; historical performance assessment is intact.
+  const actionable=assessed.filter(x=>x.result.actionableFailure&&!completed.some(later=>Number(later.setNumber)>Number(x.set.setNumber)&&numberInRange(x.set.actualWeightKg)!=null&&completedReducedLoadMeetsTarget(exercise,later,appState,{basis:'ORIGINAL_EXERCISE',rules:performanceRules,referenceWeight:x.set.actualWeightKg})));
+  if(!actionable.length)return null;
   const rules=performanceRules.futureAdjustment,averageDeficit=actionable.reduce((a,x)=>a+x.result.deficitRatio,0)/actionable.length,first=actionable.some(x=>Number(x.set.setNumber)===1);
   const severe=actionable.length>=2||averageDeficit>=Number(rules.severeDeficitRatio??.10),strong=severe||first||averageDeficit>=Number(rules.strongDeficitRatio??.05);
   const baseReason=actionable.length>=2?'Several sets failed below the programmed target.':'A set failed below the programmed target.';

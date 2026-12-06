@@ -111,6 +111,16 @@ export function assessSet(exercise,set,appState,{targetRir=Number(appState?.targ
   return {effectiveRir:rir,actualCapacity,targetCapacity,capacityRatio:ratio,minimumRepsMet,capacityMet,lastSetException,targetMet,actionableFailure:eligible&&set?.failure===true&&ratio!=null&&!targetMet,deficitRatio:ratio==null?null:Math.max(0,1-ratio)};
 }
 
+// Advice-only evidence: a completed rep set at a valid, deliberately lower
+// load can meet its rep/RIR target without matching the original prescription.
+// Do not use this to redefine historical capacity, volume or progression.
+export function completedReducedLoadMeetsTarget(exercise,set,appState,{basis='CURRENT_SET',rules=PERFORMANCE_RULES,referenceWeight}={}){
+  if(!isRepExercise(exercise)||assessmentEquipment(exercise)===Equipment.BODYWEIGHT||set?.status!=='COMPLETE'||set.failure===true)return false;
+  const planned=numberInRange(referenceWeight===undefined?(basis==='CURRENT_SET'?set.plannedWeightKg:exercise?.plannedWeightKg):referenceWeight);
+  const actual=numberInRange(set.actualWeightKg),reps=repetitionCount(set.actualReps),target=repetitionCount(basis==='CURRENT_SET'?set.targetReps:exercise?.targetReps),rir=effectiveRir(set,rules),minimumRir=numberInRange(appState?.targetRirMin??1);
+  return planned!=null&&actual!=null&&actual+1e-9<planned&&target>0&&reps!=null&&reps>=target&&rir!=null&&minimumRir!=null&&rir+1e-9>=minimumRir;
+}
+
 export function targetCapacityMet(exercise,set,appState){return assessSet(exercise,set,appState).targetMet;}
 export function setIsUnderTarget(exercise,set,appState){return !assessSet(exercise,set,appState).targetMet;}
 export function actionableFailure(exercise,set,appState,rules=PERFORMANCE_RULES){return assessSet(exercise,set,appState,{rules}).actionableFailure;}

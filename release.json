@@ -1,6 +1,6 @@
 {
-  "version": "2.2.11",
-  "id": "2.2.11-f6c602c88d7f",
+  "version": "2.2.12",
+  "id": "2.2.12-ac80c38cd447",
   "assets": [
     {
       "path": "account-cleanup.js",
@@ -19,13 +19,13 @@
     },
     {
       "path": "app.js",
-      "sha256": "62cf4db61a881382c17234bb9de7238032f4ca7421a99406b56216a8e161f48f",
-      "bytes": 448182
+      "sha256": "4470886b25161a8996cbe6f4358e41b23f1bfc57f7a1135868dcd3fc8531731e",
+      "bytes": 450310
     },
     {
       "path": "autoregulation.js",
-      "sha256": "cf88c99d9258c38e36541f85ac8a69557d5bbc4593cd18c252cd0b2a5692fc22",
-      "bytes": 3398
+      "sha256": "eff6fb3145ac0d0dc80a714b680d4176bf8b9768b30a9687a92928132b11856e",
+      "bytes": 3962
     },
     {
       "path": "cardio-analytics.js",
@@ -109,8 +109,8 @@
     },
     {
       "path": "future-adjustment.js",
-      "sha256": "9e3eab4a050a3220107e2cb195fdb9c7d969b6914d96e4be81f01747424fe6af",
-      "bytes": 2480
+      "sha256": "45f81d6adc7a6e05dff88eb89f434759942d90e0844f82d6e6bf8b65fa140afc",
+      "bytes": 3008
     },
     {
       "path": "i18n-production.js",
@@ -204,8 +204,8 @@
     },
     {
       "path": "performance-rules.js",
-      "sha256": "68b0dc119259352c3af54246f57567af4c74f1bb4b6176d4c24b694bd8b69513",
-      "bytes": 11528
+      "sha256": "df2597927a724816d8d1c6c52083c6d07d55ec4d2814df56c46d3b1e3fc89da9",
+      "bytes": 12584
     },
     {
       "path": "performance-rules.json",
@@ -364,8 +364,8 @@
     },
     {
       "path": "ui.css",
-      "sha256": "50201c13c2fe80986a2e711c779247cde5f6690c1834b6aa54611ac9738963b9",
-      "bytes": 76277
+      "sha256": "4b8b63428f38734526ac9c0504feb0f3252c76f189cec454b34c79e013c6fb77",
+      "bytes": 76989
     },
     {
       "path": "update-policy.js",

@@ -367,10 +367,16 @@ html[data-gp-platform="android"] .tracker-progress-fill{transition-duration:155m
 .rest-task-row.active .rest-task-status{background:var(--rhythm-green);box-shadow:0 0 0 0 color-mix(in srgb,var(--rhythm-green) 35%,transparent);animation:rest-task-pulse 1.7s ease-in-out infinite}
 @keyframes rest-task-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--rhythm-green) 40%,transparent)}50%{box-shadow:0 0 0 7px transparent}}
 @media (prefers-reduced-motion:reduce){.rest-task-row.active .rest-task-status{animation:none}}
-.next-exercise-member{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--border,#ddd)}
+.next-exercise-member{display:grid;gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}
 .next-exercise-member:last-of-type{border-bottom:0}
-.next-exercise-member strong{flex:1 1 100%}
-.next-set-number{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.next-exercise-heading,.workout-result-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:8px;font-size:14px;line-height:1.35}
+.next-exercise-heading strong,.workout-result-heading strong{min-width:0;overflow-wrap:anywhere;font-weight:600}
+.workout-set-emphasis{font-size:inherit;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--accent);background:var(--accent-soft);padding:2px 6px;border-radius:5px}
+.next-exercise-member .next-exercise-prescription{margin:0;color:var(--muted);font-size:13px;font-weight:500}
+.next-exercise-ramp{color:var(--accent);font-size:12px;font-weight:500}
+.workout-result-heading{margin:8px 0 12px}
+.superset-entry-card .workout-result-heading{font-size:13px;gap:5px}
+@media (max-width:380px){.superset-entry-card .workout-result-heading{grid-template-columns:minmax(0,1fr);justify-items:start}}
 
 /* v2.2.3: one quiet selection language across browser and Android WebView. */
 .progress-exercise-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:9px 12px;text-align:left;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);box-shadow:none}
