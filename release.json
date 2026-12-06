@@ -1,6 +1,6 @@
 {
-  "version": "2.2.12",
-  "id": "2.2.12-ac80c38cd447",
+  "version": "2.2.13",
+  "id": "2.2.13-e5fb87dd8192",
   "assets": [
     {
       "path": "account-cleanup.js",
@@ -19,8 +19,8 @@
     },
     {
       "path": "app.js",
-      "sha256": "4470886b25161a8996cbe6f4358e41b23f1bfc57f7a1135868dcd3fc8531731e",
-      "bytes": 450310
+      "sha256": "77af42946243ca926b78dd63ae868fc68aa71be9480a698cd72975151aa633a1",
+      "bytes": 451621
     },
     {
       "path": "autoregulation.js",
@@ -364,8 +364,8 @@
     },
     {
       "path": "ui.css",
-      "sha256": "4b8b63428f38734526ac9c0504feb0f3252c76f189cec454b34c79e013c6fb77",
-      "bytes": 76989
+      "sha256": "aef4f38e744f48fc1a02cb96d9a0709a99ea2d776433dca3740734b6aaa904fd",
+      "bytes": 77146
     },
     {
       "path": "update-policy.js",

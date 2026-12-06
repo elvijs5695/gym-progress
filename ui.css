@@ -373,7 +373,9 @@ html[data-gp-platform="android"] .tracker-progress-fill{transition-duration:155m
 .next-exercise-heading strong,.workout-result-heading strong{min-width:0;overflow-wrap:anywhere;font-weight:600}
 .workout-set-emphasis{font-size:inherit;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--accent);background:var(--accent-soft);padding:2px 6px;border-radius:5px}
 .next-exercise-member .next-exercise-prescription{margin:0;color:var(--muted);font-size:13px;font-weight:500}
-.next-exercise-ramp{color:var(--accent);font-size:12px;font-weight:500}
+.next-exercise-ramp{font-size:inherit;white-space:normal;text-align:right}
+.next-exercise-prescription strong{font-weight:600;white-space:nowrap}
+.next-exercise-prescription .prescription-separator{font-weight:400;padding:0 2px}
 .workout-result-heading{margin:8px 0 12px}
 .superset-entry-card .workout-result-heading{font-size:13px;gap:5px}
 @media (max-width:380px){.superset-entry-card .workout-result-heading{grid-template-columns:minmax(0,1fr);justify-items:start}}

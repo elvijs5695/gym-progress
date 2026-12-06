@@ -57,7 +57,7 @@ import {exerciseHistoryRows,progressMetricValue as domainProgressMetricValue,sou
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const now=()=>Date.now();
-const APP_VERSION='2.2.12';
+const APP_VERSION='2.2.13';
 const INFO_MESSAGE_MS=3000;
 const uid=(arr)=>arr.reduce((m,x)=>Math.max(m,Number(x.id)||0),0)+1;
 const appEl=$('#app');
@@ -497,6 +497,7 @@ async function checkMotivationReminders(){if(globalThis.GymProgressAndroid)retur
 const UPDATE_ANNOUNCEMENT_KEY='gym-progress-pwa-update-brief-version';
 const LAST_SEEN_APP_VERSION_KEY='gym-progress-pwa-last-seen-version';
 const UPDATE_FEATURES=[
+ {version:'2.2.13',key:'compact-exercise-prescription',importance:16,en:'Before an exercise, the warm-up indicator replaces the set badge when needed. Exercise information groups sets, reps and working load; between-set rest and result entry retain the actual set number.',lv:'Pirms vingrinājuma pie nosaukuma redzama tikai norāde “Ar iesildīšanos”, ja tā nepieciešama. Vingrinājuma informācijā kopā redzams piegājienu skaits, atkārtojumi un darba svars; atpūtā starp piegājieniem un rezultāta ievadē saglabāts konkrētais piegājiens.'},
  {version:'2.2.12',key:'manual-load-and-set-context',importance:16,en:'Performance advice respects a successful manually reduced working weight. Rest and pre-exercise cards show the next set beside the exercise name and indicate upcoming ramp-up; result entry identifies the recorded set.',lv:'Svara samazināšanas ieteikumi ņem vērā veiksmīgi izpildītu piegājienu ar manuāli samazinātu darba svaru. Atpūtas un pirmsvingrinājuma kartītēs redzams piegājiena numurs un paredzētā iesildīšanās; rezultāta ievadē norādīts konkrētais piegājiens.'},
  {version:'2.2.11',key:'durable-workout-decisions',importance:18,en:'Workout Undo/Redo now survives refresh and Android restarts using a local, workspace-scoped decision journal. Supersets can contain two to four consecutive exercises with aligned planned sets; training history is preserved.',lv:'Treniņa Undo/Redo pēc atsvaidzināšanas un Android restartēšanas saglabājas lokālā, konkrētam kontam piesaistītā darbību žurnālā. Superseti var ietvert divus līdz četrus secīgus vingrinājumus ar saskaņotu piegājienu skaitu; treniņu vēsture saglabāta.'},
  {version:'2.2.11',key:'deep-architecture-invariants',importance:15,en:'Interrupted offline workouts can no longer be attached to another account unnoticed. Undo of a replacement now cleans up its unused exercise identity and Redo restores it. Safer REST action recovery and workout startup with long training histories.',lv:'Pārtraukta bezsaistes treniņa datus vairs nevar nejauši piesaistīt citam kontam. Aizstāšanas atsaukšana sakopj neizmantotu vingrinājuma identitāti, bet Redo to atjauno. Drošāka atpūtas pāreju atjaunošana un treniņa sākšana ar lielu vēsturi.'},
@@ -1517,12 +1518,21 @@ function nextExerciseDecisionCard({duringRest=false}={}){
     // Match the existing single-set and superset working-load choices, without changing prescriptions.
     const nextWeight=members.length>1?rt.supersetWeights?.[member.id]??memberSet?.plannedWeightKg??member.plannedWeightKg:
       sameExercise&&!memberSet?.autoregulated?prior?.actualWeightKg??memberSet?.plannedWeightKg??member.plannedWeightKg:memberSet?.plannedWeightKg??member.plannedWeightKg;
-    const load=[Equipment.BODYWEIGHT,Equipment.CARDIO].includes(member.equipment)?'':formatKg(nextWeight)+' · ';
-    const prescription=!memberSet?'':timed?`${member.trackingMode===TrackingMode.CARDIO?'':load}${S('Target','Mērķis')} ${formatDuration(Number(memberSet.targetDurationSeconds||member.targetSeconds||60)*1000)}`:
-      `${load}${memberSet.targetReps} ${S('reps','atk.')}`;
-    const setLabel=workoutSetLabel(memberSet,memberSets.length);
+    const load=[Equipment.BODYWEIGHT,Equipment.CARDIO].includes(member.equipment)?'':formatKg(nextWeight);
+    const count=memberSets.length;
+    const countLabel=`${count} ${count===1?S('set','piegājiens'):S('sets','piegājieni')}`;
+    const duration=memberSet?formatDuration(Number(memberSet.targetDurationSeconds||member.targetSeconds||60)*1000):'';
+    const prescription=!memberSet?'':member.trackingMode===TrackingMode.CARDIO?[`${S('Target','Mērķis')} ${duration}`]:
+      [countLabel,timed?duration:`${memberSet.targetReps} ${Number(memberSet.targetReps)===1?S('rep','atk.'):S('reps','atk.')}`,load].filter(Boolean);
     const ramp=memberSet&&hasPendingRamp(member);
-    return `<div class="next-exercise-member"><div class="next-exercise-heading"><strong>${esc(sessionDisplayName(member))}</strong>${setLabel?`<span class="workout-set-emphasis next-set-number">${esc(setLabel)}</span>`:''}</div>${ramp?`<div class="next-exercise-ramp">${esc(S('Ramp-up first','Vispirms iesildīšanās'))}</div>`:''}${prescription?`<span class="next-exercise-prescription">${esc(prescription)}</span>`:''}</div>`;
+    // The prestart/new-exercise heading describes preparation, not set progress.
+    // Preserve the established set identity during rest within an exercise/group.
+    const betweenSets=duringRest&&(sameExercise||(action?.type==='SUPERSET'&&members.some(x=>x.id===ctx.e?.id))||(action?.type==='SET'&&members.some(x=>x.id===ctx.e?.id)));
+    const setLabel=betweenSets?workoutSetLabel(memberSet,count):'';
+    const headingLabel=ramp?S('With warm-up','Ar iesildīšanos'):setLabel;
+    const headingClass=ramp?'next-exercise-ramp':'next-set-number';
+    const info=prescription?prescription.map(part=>`<strong>${esc(part)}</strong>`).join(' <span class="prescription-separator">x</span> '):'';
+    return `<div class="next-exercise-member"><div class="next-exercise-heading"><strong>${esc(sessionDisplayName(member))}</strong>${headingLabel?`<span class="workout-set-emphasis ${headingClass}">${esc(headingLabel)}</span>`:''}</div>${info?`<div class="next-exercise-prescription">${info}</div>`:''}</div>`;
   }).join('');
   return `<section class="card next-exercise-card"><div class="small">${label}</div>${members.length>1?`<div class="small">${esc(S('Superset','Supersets'))}</div>`:''}${membersDisplay}${sameExercise?'':exerciseActionButtons()}
     ${duringRest?(sameExercise?'':`<p class="small next-exercise-hint">${esc(S('Your rest continues while you choose.','Atpūta turpinās izvēles laikā.'))}</p>`):`<button class="full next-exercise-begin" onclick="gp.beginPreparedExercise()">${esc(S('BEGIN EXERCISE','SĀKT VINGRINĀJUMU'))}</button>`}</section>`;
