@@ -402,3 +402,5 @@ html[data-gp-platform="android"] .tracker-progress-fill{transition-duration:155m
 .superset-programme-card .superset-card-divider{grid-template-columns:1fr 1fr;padding-block:4px}
 
 .nav.nav-six{grid-template-columns:repeat(6,minmax(0,1fr));}
+
+.assistant-consent{display:flex;align-items:center;gap:10px}.assistant-consent input{flex:0 0 auto;width:20px;height:20px;margin:0}.assistant-list{padding-left:20px}.assistant-list li{margin:8px 0}.assistant-loading{display:flex;align-items:center;gap:10px}.assistant-loading span{width:18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:assistant-spin .8s linear infinite}@keyframes assistant-spin{to{transform:rotate(360deg)}}
