@@ -1,4 +1,4 @@
-import {assistantInput,assistantRequest} from './assistant.js';
+import {assistantInput,assistantRequest,assistantAllowed} from './assistant.js';
 import {WORKOUT_STEP_ACTIONS,captureWorkoutStep,recordWorkoutStep,canUndoWorkoutStep,canRedoWorkoutStep,undoWorkoutStep,redoWorkoutStep,resetWorkoutStepHistory,hydrateWorkoutStepHistory,restoreWorkoutStep,rememberRecoveredProgrammeUndo} from './workout-step-history.js';
 import {markTimedTargetReached,recordedTimedDuration,markRestReady,canReplaceWholeExercise} from './workout-progress-safety.js';
 import {paintTrackerFill} from './tracker-fill-animation.js';
@@ -58,7 +58,7 @@ import {exerciseHistoryRows,progressMetricValue as domainProgressMetricValue,sou
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const now=()=>Date.now();
-const APP_VERSION='2.2.13';
+const APP_VERSION='2.3.0-beta.1';
 const INFO_MESSAGE_MS=3000;
 const uid=(arr)=>arr.reduce((m,x)=>Math.max(m,Number(x.id)||0),0)+1;
 const appEl=$('#app');
@@ -304,7 +304,7 @@ function captureWorkoutNoteDraft(){
  if(!session||String(session.note||'')===note)return false;
  session.note=note;return true;
 }
-function nav(name,id=null){if(name==='session'&&route.name!=='progress')ui.sessionBack='logs';if(captureWorkoutNoteDraft())void persist().catch(reportAppError);if(name==='logs'&&route.name!=='logs'){ui.timelineDays=null;ui.timelineEndMs=null;}if(name==='friends'&&route.name!=='friends'){socialUi.timelineDays=null;socialUi.timelineEndMs=null;}route={name,id};window.scrollTo({top:0,behavior:'instant'});render();if(name==='friends')void enterFriends();if(name==='settings'&&socialSignedIn())void refreshComparisonPreference().then(()=>{if(route.name==='settings')render();}).catch(error=>{if(route.name==='settings')toast(socialErrorMessage(error));});if(['programme','workout','logs','session','settings'].includes(name))scheduleTrainingSync(300);}
+function nav(name,id=null){if(name==='assistant'&&!assistantAllowed(socialSession()))return;if(name==='session'&&route.name!=='progress')ui.sessionBack='logs';if(captureWorkoutNoteDraft())void persist().catch(reportAppError);if(name==='logs'&&route.name!=='logs'){ui.timelineDays=null;ui.timelineEndMs=null;}if(name==='friends'&&route.name!=='friends'){socialUi.timelineDays=null;socialUi.timelineEndMs=null;}route={name,id};window.scrollTo({top:0,behavior:'instant'});render();if(name==='friends')void enterFriends();if(name==='settings'&&socialSignedIn())void refreshComparisonPreference().then(()=>{if(route.name==='settings')render();}).catch(error=>{if(route.name==='settings')toast(socialErrorMessage(error));});if(['programme','workout','logs','session','settings'].includes(name))scheduleTrainingSync(300);}
 /** One route handler for hardware Back and future desktop keyboard adapters. */
 function handleSystemBack(){
  if(document.querySelector('.share-summary-dialog')){closeShareSummary();return 'handled';}
@@ -614,12 +614,13 @@ function mainNavIcon(name){
     logs:'<path d="M4.4 7.2V3.9M4.4 7.2h3.3"/><path d="M4.7 7a8.1 8.1 0 1 1-1 7.3"/><path d="M12 7.4v5l3.5 2"/>',
     progress:'<path class="nav-icon-fill" d="M4.8 10.2h3.1V20H4.8zm5.65-5.1h3.1V20h-3.1zm5.65 7.5h3.1V20h-3.1z"/>',
     friends:'<circle cx="8.5" cy="8" r="3"/><circle cx="16.4" cy="8.7" r="2.4"/><path d="M2.9 19.8c.5-3.5 2.5-5.4 5.6-5.4s5.1 1.9 5.6 5.4"/><path d="M14 14.7c.7-.5 1.6-.7 2.5-.7 2.6 0 4.2 1.7 4.6 4.7"/>',
+    assistant:'<path d="M12 2.5 14.5 9.5 21.5 12 14.5 14.5 12 21.5 9.5 14.5 2.5 12 9.5 9.5Z"/>',
     settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5 7 7M17 17l1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5"/><circle cx="12" cy="12" r="7.1"/>',
   };
   return `<svg class="main-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${icons[name]||''}</svg>`;
 }
-function bottomNav(){return `<nav class="nav">
-  ${navButton('home',mainNavIcon('home'),'Home')}${navButton('logs',mainNavIcon('logs'),'Logs')}${navButton('progress',mainNavIcon('progress'),'Progress')}${navButton('friends',mainNavIcon('friends'),'Friends',socialUi.unseen)}${navButton('settings',mainNavIcon('settings'),'Settings')}
+function bottomNav(){const allowed=assistantAllowed(socialSession());return `<nav class="nav ${allowed?'nav-six':''}">
+  ${navButton('home',mainNavIcon('home'),'Home')}${navButton('logs',mainNavIcon('logs'),'Logs')}${navButton('progress',mainNavIcon('progress'),'Progress')}${navButton('friends',mainNavIcon('friends'),'Friends',socialUi.unseen)}${allowed?navButton('assistant',mainNavIcon('assistant'),'Assistant'):''}${navButton('settings',mainNavIcon('settings'),'Settings')}
 </nav>`;}
 function navButton(name,icon,label,badge=false){const selected=route.name===name||(name==='logs'&&route.name==='session')||(name==='settings'&&['programme','workout','manual'].includes(route.name))||(name==='home'&&route.name==='active');return `<button data-route="${name}" class="${selected?'active':''}" onclick="gp.nav('${name}')"><span class="nav-icon nav-icon-wrap">${icon}${badge?'<i class="nav-badge"></i>':''}</span><span>${esc(S(label,label==='Friends'?'Draugi':label))}</span></button>`;}
 function topbar(title,back='home',right=''){const account=route.name==='active'?'':accountChip();return `<div class="topbar"><button class="icon-btn topbar-back" aria-label="${esc(S('Back','Atpakaļ'))}" onclick="gp.nav('${back}')"><svg class="topbar-back-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5"/></svg></button><h1 class="topbar-title">${esc(title)}</h1><div class="topbar-actions">${right}${account}</div></div>`;}
@@ -627,6 +628,7 @@ function topbar(title,back='home',right=''){const account=route.name==='active'?
 function render(){
   if(!state||deferWhileComposing(appEl,render))return;
   document.documentElement.lang=languageCode(state);try{localStorage.setItem('gym-progress-language-v2',languageCode(state));}catch{}
+  if(route.name==='assistant'&&!assistantAllowed(socialSession())){assistantScope();route={name:'home',id:null};}
   const uiSnapshot=captureUIState(appEl);
   beginMetricsRender();
   let html;
@@ -1004,14 +1006,14 @@ function trackerExpected(item,at=new Date()){return trackerPace(item,at).dueAmou
 async function checkTrackerReminders(){if(globalThis.GymProgressAndroid)return;if(!trackerNotificationsEnabled()||notificationPermissionState()!=='granted')return;const d=new Date();for(const item of state.tracker_items.filter(x=>x.enabled!==false&&x.archived!==true)){const pace=trackerPace(item,d),actual=trackerAmount(item);if(pace.cur<pace.start||pace.slot<=0||actual+1e-6>=pace.target||actual+1e-6>=pace.dueAmount)continue;const key=`tracker/${trackerTodayKey()}/${item.id}/${pace.slot}`;if(sentTrackerReminderKeys.has(key))continue;const delivered=await showBrowserNotification(`Gym Progress · ${item.name}`,`${formatNumber(actual)}/${formatNumber(item.targetAmount)}${item.unit?` ${trackerUnit(item)}`:''} · ${S('By now','Līdz šim')}: ${formatNumber(pace.dueAmount)}/${formatNumber(item.targetAmount)}`,key);if(!delivered)continue;if(sentTrackerReminderKeys.size>200)sentTrackerReminderKeys.clear();sentTrackerReminderKeys.add(key);beepPattern('reminder');}}
 
 let assistantView={owner:null,history:[],result:null,error:'',busy:false};
-function assistantScope(){const owner=socialSession()?.user?.id||null;if(assistantView.owner!==owner)assistantView={owner,history:[],result:null,error:'',busy:false};return assistantView;}
-function renderAssistant(){const a=assistantScope(),r=a.result;const entries=rows=>(Array.isArray(rows)?rows:[]).map(x=>`<div class="card"><strong>${esc(x.title)}</strong><p>${esc(x.detail)}</p></div>`).join('');return shell(`<div class="card stack"><label>Training profile (goals, age, experience, limitations, equipment)<textarea id="assistant-profile" maxlength="4000"></textarea></label><label><input id="assistant-consent" type="checkbox"> Send training summaries and profile to OpenAI for this evaluation</label><button onclick="gp.runAssistant()" ${a.busy||!a.owner?'disabled':''}>Evaluate training</button><button onclick="gp.loadAssistant()" ${a.busy||!a.owner?'disabled':''}>Load evaluation history</button><div>${esc(a.error)}</div></div>${r?`<h2>Evaluation</h2>${entries(r.evaluation)}<h2>Observations &amp; insights</h2><div class="card" style="white-space:pre-wrap">${esc(r.additional_notes)}</div><h2>Recommendations (manual review)</h2>${entries(r.recommendations)}`:''}${a.history.map(h=>`<details class="card"><summary>${esc(h.created_at)}</summary>${entries(h.result.evaluation)}<div style="white-space:pre-wrap">${esc(h.result.additional_notes)}</div>${entries(h.result.recommendations)}</details>`).join('')}`,{topbar:topbar('Assistant','settings')});}
-async function runAssistant(){const a=assistantScope();if(a.busy||!a.owner)return;if(!$('#assistant-consent')?.checked){toast('Consent required');return;}const profile=$('#assistant-profile')?.value||'';const input=assistantInput(state,profile);a.busy=true;a.error='';render();try{const d=await assistantRequest(socialSession(),{action:'evaluate',consent:true,...input});if(assistantScope()===a)a.result=d.evaluation;}catch(e){if(assistantScope()===a)a.error=e.message;}finally{a.busy=false;if(route.name==='assistant')render();}}
+function assistantScope(){const session=socialSession();const owner=assistantAllowed(session)?session.user.id:null;if(assistantView.owner!==owner)assistantView={owner,history:[],result:null,error:'',busy:false};return assistantView;}
+function renderAssistant(){const a=assistantScope(),r=a.result;const entries=rows=>(Array.isArray(rows)?rows:[]).map(x=>`<div class="card"><strong>${esc(x.title)}</strong><p>${esc(x.detail)}</p></div>`).join('');return shell(`<div class="card stack"><label>Training profile (goals, age, experience, limitations, equipment)<textarea id="assistant-profile" maxlength="4000"></textarea></label><label><input id="assistant-consent" type="checkbox"> Send training summaries and profile to OpenAI for this evaluation</label><button onclick="gp.runAssistant()" ${a.busy||!a.owner?'disabled':''}>Evaluate training</button><button onclick="gp.loadAssistant()" ${a.busy||!a.owner?'disabled':''}>Load evaluation history</button><div>${esc(a.error)}</div></div>${r?`<h2>Evaluation</h2>${entries(r.evaluation)}<h2>Observations &amp; insights</h2><div class="card" style="white-space:pre-wrap">${esc(r.additional_notes)}</div><h2>Recommendations (manual review)</h2>${entries(r.recommendations)}`:''}${a.history.map(h=>`<details class="card"><summary>${esc(h.created_at)}</summary>${entries(h.result.evaluation)}<div style="white-space:pre-wrap">${esc(h.result.additional_notes)}</div>${entries(h.result.recommendations)}</details>`).join('')}`,{topbar:topbar('Assistant','home')});}
+async function runAssistant(){const a=assistantScope();if(a.busy||!a.owner)return;if(!$('#assistant-consent')?.checked){toast('Consent required');return;}const profile=$('#assistant-profile')?.value||'';const input={profile};a.busy=true;a.error='';render();try{const d=await assistantRequest(socialSession(),{action:'evaluate',consent:true,...input});if(assistantScope()===a)a.result=d.evaluation;}catch(e){if(assistantScope()===a)a.error=e.message;}finally{a.busy=false;if(route.name==='assistant')render();}}
 async function loadAssistant(){const a=assistantScope();if(a.busy||!a.owner)return;a.busy=true;try{const d=await assistantRequest(socialSession(),{action:'history'});if(assistantScope()===a)a.history=d.history;}catch(e){if(assistantScope()===a)a.error=e.message;}finally{a.busy=false;if(route.name==='assistant')render();}}
 function renderSettings(){
   const a=state.app_state,syncLabel=syncStatusLabel(state),syncUser=socialUser()?.email||'',syncEnabled=enabledSyncDomains(state);
   const content=`
-  <div class="card clickable" onclick="gp.nav('assistant')"><div class="title">Assistant</div></div><div class="section-title">${esc(S('Appearance','Izskats'))}</div>
+  <div class="section-title">${esc(S('Appearance','Izskats'))}</div>
   <div class="card">${themePickerHTML(languageCode(state))}</div>
   <div class="card stack"><div class="title" data-i18n="Language">Language</div><div class="segmented"><button class="${a.languageCode==='en'?'active':''}" onclick="gp.setLanguage('en')">English</button><button class="${a.languageCode==='lv'?'active':''}" onclick="gp.setLanguage('lv')">Latviešu</button></div></div>
   <div class="section-title">${esc(S('Account & sync','Konts un sinhronizācija'))}</div>

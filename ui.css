@@ -400,3 +400,5 @@ html[data-gp-platform="android"] .tracker-progress-fill{transition-duration:155m
 /* Four-member programme supersets preserve one grouped block and one split action. */
 .superset-card-actions{display:flex;justify-content:center;padding:0 10px 8px}
 .superset-programme-card .superset-card-divider{grid-template-columns:1fr 1fr;padding-block:4px}
+
+.nav.nav-six{grid-template-columns:repeat(6,minmax(0,1fr));}
