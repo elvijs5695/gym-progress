@@ -27,7 +27,7 @@ function changeList(before,after){
  }
  return out;
 }
-export function createWorkoutDecisionDelta(before,after){
+export function createWorkoutDecisionDelta(before,after,action=''){
  if(!before||!after||String(before.sessionId)!==String(after.sessionId))return null;
  const changes={session:fields(before.session,after.session,{exclude:['id','startedAt']}),collections:{}};
  for(const [captured] of Object.entries(COLLECTIONS)){
@@ -35,8 +35,8 @@ export function createWorkoutDecisionDelta(before,after){
   // template records exist. Never delete a programme template on this basis.
   const left=before[captured]||[],right=after[captured]||[];
   if(captured==='templateExercises'){
-   const keys=new Set(left.map(x=>String(x.id)));
-   changes.collections[captured]=changeList(left,right.filter(x=>keys.has(String(x.id)))).filter(c=>c.before&&c.after);
+   if(action==='addSessionExercise')changes.collections[captured]=changeList(left,right);
+   else{const keys=new Set(left.map(x=>String(x.id)));changes.collections[captured]=changeList(left,right.filter(x=>keys.has(String(x.id)))).filter(c=>c.before&&c.after);}
   }else changes.collections[captured]=changeList(left,right);
  }
  const oldUserIds=new Set((before.userExerciseIds||[]).map(String));
@@ -72,8 +72,11 @@ function validateCollectionChange(array,change,source){
  if(!expected&&!record)return;
  if(!expected&&record)throw Error('Workout journal conflict: a supposedly absent record exists');
  if(expected&&!record)throw Error('Workout journal conflict: a changed record is missing');
- const keys=change.keys?.length?change.keys:Object.keys(expected||{});
- for(const key of keys){
+ if(!change.keys?.length){
+  if(!equal(record,expected))throw Error('Workout journal conflict: training data has changed since this decision');
+  return;
+ }
+ for(const key of change.keys){
   if(FORBIDDEN.has(key)||key==='id')throw Error('Unsafe workout journal field');
   if(own(record,key)!==own(expected,key)||own(record,key)&&!equal(record[key],expected[key])){
    throw Error('Workout journal conflict: training data has changed since this decision');

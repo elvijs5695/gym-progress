@@ -8,7 +8,7 @@ export const WORKOUT_STEP_ACTIONS=new Set([
  'beginPreparedExercise','finishWarmup','startRamp','skipRamp','finishRamp',
  'startTimedSet','finishTimedSet','saveCardioSet','cancelCardioSet',
  'setComplete','saveSet','saveSupersetSet','supersetComplete','skipSet','skipExercise',
- 'skipRest','skipSupersetSet','skipSuperset','postponeExercise','confirmReplacement','toggleSupersetTimed','disableRampPermanently','finishUnload','finishStretch'
+ 'skipRest','skipSupersetSet','skipSuperset','postponeExercise','confirmReplacement','addSessionExercise','toggleSupersetTimed','disableRampPermanently','finishUnload','finishStretch'
 ]);
 let sessionKey=null,undo=[],redo=[];
 function elapsed(ts,at){return Number.isFinite(Number(ts))?Math.max(0,at-Number(ts)):null;}
@@ -47,7 +47,7 @@ function rebaseRunningClocks(runtime,checkpoint,at){
   if(item?.startedAt&&old?.startedAt){item.startedAt=at-Math.max(0,oldAt-Number(old.startedAt));}
  }
 }
-export function restoreWorkoutStep(state,checkpoint,at=Date.now()){
+export function restoreWorkoutStep(state,checkpoint,at=Date.now(),action=''){
  if(!checkpoint||String(state?.runtime?.sessionId)!==String(checkpoint.sessionId))return false;
  const sid=checkpoint.sessionId;
  // Only touch the current workout. Historic sessions, logs, Tracker and aliases stay.
@@ -55,6 +55,8 @@ export function restoreWorkoutStep(state,checkpoint,at=Date.now()){
  if(!current)return false;
  const startedAt=current.startedAt;
  const currentExercises=state.session_exercises.filter(x=>String(x.sessionId)===String(sid));
+ const checkpointTemplateIds=new Set((checkpoint.templateExercises||[]).map(x=>String(x.id)));
+ const newlyAddedTemplateIds=action==='addSessionExercise'?new Set(currentExercises.map(x=>x.templateExerciseId).filter(x=>x!=null).map(String).filter(id=>!checkpointTemplateIds.has(id))):new Set();
  const oldIds=new Set(currentExercises.map(x=>String(x.id)));
  const currentUserIds=new Set(currentExercises.map(x=>x.userExerciseId).filter(x=>x!=null).map(String));
  const priorIdentityIds=new Set(checkpoint.userExerciseIds||[]);
@@ -63,7 +65,7 @@ export function restoreWorkoutStep(state,checkpoint,at=Date.now()){
  state.session_exercises=state.session_exercises.filter(x=>String(x.sessionId)!==String(sid)).concat(clone(checkpoint.sessionExercises));
  state.performed_sets=state.performed_sets.filter(x=>!oldIds.has(String(x.sessionExerciseId))).concat(clone(checkpoint.performedSets));
  const savedTemplates=new Map(checkpoint.templateExercises.map(x=>[String(x.id),x]));
- state.template_exercises=state.template_exercises.map(x=>savedTemplates.has(String(x.id))?clone(savedTemplates.get(String(x.id))):x);
+ state.template_exercises=state.template_exercises.filter(x=>!newlyAddedTemplateIds.has(String(x.id))).map(x=>savedTemplates.has(String(x.id))?clone(savedTemplates.get(String(x.id))):x);
  // A replacement can create a new global user-exercise identity. Undo must
  // remove it ONLY if it was created since the checkpoint AND no other
  // programme/session refers to it; never delete a pre-existing catalogue item.
@@ -114,7 +116,7 @@ export function recordWorkoutStep(action,before,after,state=null){
  // Do not turn the passing of time into a user Undo step.
  const simplified=x=>({...x,capturedAt:0});
  if(fingerprint(simplified(before))===fingerprint(simplified(after)))return false;
- const delta=createWorkoutDecisionDelta(before,after);
+ const delta=createWorkoutDecisionDelta(before,after,action);
  if(!delta)return false;
  undo.push({action,delta});redo=[];
  compactWorkoutJournal({undo,redo});
