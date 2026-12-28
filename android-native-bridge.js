@@ -17,7 +17,7 @@
   const validMethods = new Set([
     'capabilities', 'saveTextDocument', 'syncWorkoutAlarms', 'syncWorkoutStatus',
     'syncReminders', 'playCue', 'requestExactAlarmAccess', 'requestNotifications',
-    'showNotification', 'setKeepScreenAwake'
+    'showNotification', 'setKeepScreenAwake', 'setPulseSyncEnabled', 'readHeartRateSamples'
   ]);
   const notifyPermissions = () => {
     try { globalThis.gp?.nativeNotificationPermissionResult?.('resume'); } catch {}
@@ -79,6 +79,8 @@
     notificationPermission() { return permissions.notification; },
     requestNotifications() { background('requestNotifications'); },
     showNotification(title, body, tag) { return command('showNotification', {title, body, tag}).then(Boolean).catch(() => false); },
+    setPulseSyncEnabled(enabled) { return command('setPulseSyncEnabled', {enabled: !!enabled}); },
+    readHeartRateSamples(start, end) { return command('readHeartRateSamples', {start: Number(start), end: Number(end)}, 60000); },
     setKeepScreenAwake(enabled) { background('setKeepScreenAwake', {enabled: !!enabled}); },
     refreshCapabilities
   });
