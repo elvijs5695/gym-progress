@@ -419,7 +419,31 @@ html[data-gp-platform="android"] .tracker-progress-fill{transition-duration:155m
 .assistant-profile-summary{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--bg)}.assistant-profile-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.assistant-profile-summary-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.assistant-profile-summary-values>div{display:grid;gap:2px;min-width:0}.assistant-profile-summary-values span{font-size:11px;color:var(--muted)}.assistant-profile-summary-values strong{font-size:13px;overflow-wrap:anywhere}.assistant-settings-profile{display:grid;gap:12px}.pulse-source-options{display:grid;gap:9px;margin:12px 0}.pulse-source-options button{display:grid;gap:4px;text-align:left}.pulse-source-options small{color:var(--muted);font-size:12px;font-weight:400;line-height:1.45}
 
 /* Stable 2.3.0 profile progress and workout pulse details */
+.pulse-diagnostic-details{max-height:min(55vh,520px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
 .assistant-profile-summary-values{grid-template-columns:minmax(96px,126px) minmax(0,1.6fr)}.assistant-settings-profile .assistant-profile-summary-values{grid-template-columns:minmax(96px,126px) minmax(0,1.6fr)}.assistant-weight-chart{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:44px}.assistant-weight-chart svg{display:block;width:100%;height:auto;max-height:68px}.assistant-weight-chart>div,.assistant-weight-chart-empty{font-size:11px;color:var(--muted)}.assistant-weight-history-button{justify-self:start}.assistant-weight-history-list{display:grid;gap:8px;max-height:55vh;overflow:auto}.assistant-weight-history-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.assistant-weight-history-row>div{display:grid;gap:2px}.assistant-weight-history-row small{color:var(--muted);font-size:11px}.pulse-log-card{border-radius:var(--radius-md)!important;overflow:hidden}.pulse-heart{color:#e5484d;font-size:1.05em;line-height:1}
 @media(max-width:560px){.assistant-profile-summary-values,.assistant-settings-profile .assistant-profile-summary-values{grid-template-columns:minmax(90px,115px) minmax(0,1fr)}.assistant-weight-chart{grid-template-columns:1fr}.assistant-weight-history-row{grid-template-columns:minmax(0,1fr) auto auto}}
 
 .rest-task-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.add-session-exercise-btn{width:34px;height:34px;min-width:34px;font-size:22px;line-height:1}.ramp-action-row{display:flex;gap:10px}.ramp-action-row button{min-width:0}
+
+/* Assistant and body-metrics release polish */
+.assistant-input-card,.assistant-analysis-container,.assistant-history-item{border-radius:var(--radius-lg);}
+.assistant-profile-summary,.assistant-report-summary,.assistant-free-notes,.assistant-followup,.assistant-recommendation{border-radius:var(--radius-lg);}
+.assistant-profile-summary{background:var(--surface-subtle,var(--bg));}
+.assistant-report-summary{background:color-mix(in srgb,var(--accent) 7%,var(--surface));}
+.assistant-report,.assistant-report-section{color:var(--text);}
+.assistant-report p,.assistant-report .assistant-list li,.assistant-verdict,.assistant-free-notes,.assistant-followup p{font-size:14px;line-height:1.55;color:var(--text);}
+.assistant-report .assistant-muted,.assistant-report .assistant-list li span,.assistant-evidence{color:var(--muted);}
+.assistant-report h2{font-size:18px;line-height:1.3;letter-spacing:-.01em;}
+.assistant-report-section>h2{font-size:18px;}
+.assistant-report-section h3,.assistant-recommendation h3,.assistant-followup h3{font-size:14px;line-height:1.35;}
+.assistant-profile-summary-values,.assistant-settings-profile .assistant-profile-summary-values{grid-template-columns:minmax(0,92px) minmax(0,1fr);gap:8px;}
+.assistant-profile-summary-values strong{font-size:14px;line-height:1.35;}
+.assistant-ask button{width:100%;justify-self:stretch;}
+.assistant-history-item>.assistant-report,.assistant-history-item>.danger{margin:0 16px 12px;}
+.assistant-history-item>.danger{display:block;width:calc(100% - 32px);}
+.assistant-profile-weight-actions{flex-wrap:wrap;gap:8px;}
+.assistant-weight-entry-head{display:flex;align-items:end;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);}
+.assistant-weight-entry-head>div{display:grid;gap:3px;}
+.body-metrics-settings{border-radius:var(--radius-lg);}
+.pulse-zone-legend{display:flex;flex-wrap:wrap;gap:6px}.pulse-zone-legend span{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--text);padding:3px 6px;border:1px solid var(--line);border-radius:999px}.pulse-zone-legend i{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--pulse-zone)}
+@media(max-width:560px){.assistant-profile-summary-values,.assistant-settings-profile .assistant-profile-summary-values{grid-template-columns:minmax(0,88px) minmax(0,1fr);gap:6px}.assistant-profile-weight-actions>*{flex:1}.assistant-report p,.assistant-report .assistant-list li,.assistant-verdict,.assistant-free-notes,.assistant-followup p{font-size:14px}}

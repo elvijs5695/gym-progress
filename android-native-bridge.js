@@ -17,7 +17,8 @@
   const validMethods = new Set([
     'capabilities', 'saveTextDocument', 'syncWorkoutAlarms', 'syncWorkoutStatus',
     'syncReminders', 'playCue', 'requestExactAlarmAccess', 'requestNotifications',
-    'showNotification', 'setKeepScreenAwake', 'setPulseSyncEnabled', 'readHeartRateSamples'
+    'showNotification', 'setKeepScreenAwake', 'setPulseSyncEnabled', 'setWeightSyncEnabled',
+    'readHeartRateSamples', 'readAllHeartRateSamples', 'readWeightRecords'
   ]);
   const notifyPermissions = () => {
     try { globalThis.gp?.nativeNotificationPermissionResult?.('resume'); } catch {}
@@ -31,7 +32,7 @@
     awaiting.delete(key);
     clearTimeout(task.timeout);
     if (response.ok === true) task.resolve(response.value);
-    else task.reject(new Error('Native capability unavailable'));
+    else task.reject(new Error(typeof response.error === 'string' && response.error ? response.error : 'Native capability unavailable'));
   };
   transport.onmessage = messageFromNative;
   function command(method, args = {}, timeoutMs = 8000) {
@@ -81,6 +82,9 @@
     showNotification(title, body, tag) { return command('showNotification', {title, body, tag}).then(Boolean).catch(() => false); },
     setPulseSyncEnabled(enabled) { return command('setPulseSyncEnabled', {enabled: !!enabled}); },
     readHeartRateSamples(start, end) { return command('readHeartRateSamples', {start: Number(start), end: Number(end)}, 60000); },
+    setWeightSyncEnabled(enabled) { return command('setWeightSyncEnabled', {enabled: !!enabled}); },
+    readAllHeartRateSamples(workouts) { return command('readAllHeartRateSamples', {workouts}, 240000); },
+    readWeightRecords(start, end) { return command('readWeightRecords', {start: Number(start), end: Number(end)}, 180000); },
     setKeepScreenAwake(enabled) { background('setKeepScreenAwake', {enabled: !!enabled}); },
     refreshCapabilities
   });

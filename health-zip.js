@@ -12,7 +12,7 @@ export async function readAppleHealthXmlFile(file){
  const prefix=new TextDecoder('utf-8',{fatal:false}).decode(bytes.subarray(0,128)).replace(/^\uFEFF/,'').trimStart();
  if(/\.xml$/i.test(file.name||'')||prefix.startsWith('<?xml')||prefix.startsWith('<HealthData')||prefix.startsWith('<!DOCTYPE')){
   const text=new TextDecoder('utf-8',{fatal:false}).decode(bytes);
-  if(!text.includes('HKQuantityTypeIdentifierHeartRate'))throw new Error('No Apple Health heart-rate records were found in this XML.');
+  if(!text.includes('HKQuantityTypeIdentifierHeartRate')&&!text.includes('HKQuantityTypeIdentifierBodyMass'))throw new Error('No supported Apple Health pulse or weight records were found in this XML.');
   return text;
  }
  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
@@ -45,6 +45,21 @@ export async function readAppleHealthXmlFile(file){
   xmlBytes=new Uint8Array(total);let position=0;for(const chunk of chunks){xmlBytes.set(chunk,position);position+=chunk.byteLength;}
  }else throw new Error('This Apple Health ZIP uses an unsupported compression method.');
  const text=decoder.decode(xmlBytes);
- if(!text.includes('HKQuantityTypeIdentifierHeartRate'))throw new Error('No Apple Health heart-rate records were found in this XML.');
+ if(!text.includes('HKQuantityTypeIdentifierHeartRate')&&!text.includes('HKQuantityTypeIdentifierBodyMass'))throw new Error('No supported Apple Health pulse or weight records were found in this XML.');
  return text;
+}
+
+/** Parse Apple Health body-mass records from the app's first recorded workout onward. */
+export function parseAppleHealthWeightRecords(xml,fromMillis=0){
+ const records=[],seen=new Set(),re=/<Record\b[^>]*\btype=["']HKQuantityTypeIdentifierBodyMass["'][^>]*\/?\s*>/g;
+ for(const match of String(xml||'').matchAll(re)){
+  const tag=match[0],attr=name=>{const found=tag.match(new RegExp(`\\b${name}=["']([^"']*)["']`));return found?found[1]:'';};
+  const time=Date.parse(attr('startDate')),value=Number.parseFloat(attr('value')),unit=attr('unit').toLowerCase();
+  if(!Number.isFinite(time)||time<Number(fromMillis)||!Number.isFinite(value))continue;
+  const kg=unit==='lb'||unit==='lbs'?value*0.45359237:unit==='kg'?value:NaN;
+  if(!Number.isFinite(kg)||kg<25||kg>150)continue;
+  const rounded=Math.round(kg*1000)/1000,key=`${time}:${rounded.toFixed(3)}`;
+  if(seen.has(key))continue;seen.add(key);records.push({time,weight_kg:rounded,source_key:`apple-health:${time}:${rounded.toFixed(3)}`});
+ }
+ return records.sort((a,b)=>a.time-b.time);
 }
