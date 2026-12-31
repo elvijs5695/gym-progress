@@ -30,11 +30,16 @@ function embeddedManifest(script){
 export async function inspectPublishedRelease({base='./',fetchImpl=fetch}={}) {
  try{
   const root=new URL(base,location.href),url=name=>new URL(name,root);
-  const workerResponse=await fetchImpl(url('sw.js'),{cache:'no-store'});
-  if(!workerResponse.ok)throw new Error('Published sw.js cannot be retrieved (HTTP '+workerResponse.status+')');
+  const fetchReleaseFile=async name=>{
+   let response;
+   try{response=await fetchImpl(url(name),{cache:'no-store',credentials:'same-origin'});}
+   catch(error){throw new Error('Could not fetch published '+name+' from this site: '+stringError(error)+'. Check the connection, content blocker/VPN, or GitHub Pages deployment.');}
+   if(!response.ok)throw new Error('Published '+name+' cannot be retrieved (HTTP '+response.status+')');
+   return response;
+  };
+  const workerResponse=await fetchReleaseFile('sw.js');
   const script=await workerResponse.text(),embedded=embeddedManifest(script);
-  const releaseResponse=await fetchImpl(url('release.json'),{cache:'no-store'});
-  if(!releaseResponse.ok)throw new Error('Published release.json cannot be retrieved (HTTP '+releaseResponse.status+')');
+  const releaseResponse=await fetchReleaseFile('release.json');
   let published;
   try{published=await releaseResponse.json();}catch{throw new Error('Published release.json is not JSON');}
   if(!manifestIsValid(published)||JSON.stringify(published)!==JSON.stringify(embedded))
@@ -55,7 +60,7 @@ export async function inspectPublishedRelease({base='./',fetchImpl=fetch}={}) {
   }catch(error){
    // A known-missing optional proof is safe: install itself verifies every
    // declared asset's SHA-256. A present but invalid or inconsistent proof is NOT safe.
-   if(!String(error?.message||error).includes('Deployment proof HTTP'))throw error;
+   if(!String(error?.message||error).includes('Deployment proof HTTP'))throw new Error('Could not verify the deployment proof: '+stringError(error));
    proofStatus='unavailable';
   }
   return {kind:'published',version:published.version,id:published.id,proofStatus};
@@ -89,7 +94,7 @@ export async function checkForWaitingRelease(registration,{timeoutMs=15000}={}) 
    registration.update(),
    new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Release check timed out')),timeoutMs);})
   ]);
- }catch(error){return {kind:'error',message:stringError(error)};}
+ }catch(error){return {kind:'error',message:'Service worker update request failed: '+stringError(error)};}
  finally{clearTimeout(timer);}
  const installing=registration.installing;
  if(!installing)return {kind:registration.waiting?'waiting':'current'};
