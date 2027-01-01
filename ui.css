@@ -450,25 +450,23 @@ html[data-gp-platform="android"] .tracker-progress-fill{transition-duration:155m
 @media(max-width:560px){.pulse-log-meta{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px}.pulse-zone-legend{grid-template-columns:1fr}.settings-category{margin-bottom:12px}}
 @media(max-width:560px){.assistant-profile-summary-values,.assistant-settings-profile .assistant-profile-summary-values{grid-template-columns:minmax(0,88px) minmax(0,1fr);gap:6px}.assistant-profile-weight-actions>*{flex:1}.assistant-report p,.assistant-report .assistant-list li,.assistant-verdict,.assistant-free-notes,.assistant-followup p{font-size:14px}}
 
-/* 2.3.11 corrective pass: make the previously missed controls visibly legible. */
+/* 2.3.12 corrective pass: restore compact chart proportions and the original card surface. */
 .pulse-log-card .pulse-heart,.body-metrics-settings .pulse-heart{width:1em;height:1em;min-width:0;min-height:0;flex:0 0 1em;color:inherit!important;vertical-align:-.12em;margin-right:2px}
 .pulse-log-card .pulse-heart svg,.body-metrics-settings .pulse-heart svg{display:block;width:100%;height:100%;fill:currentColor;stroke:currentColor;stroke-width:.7;stroke-linejoin:round}
 .pulse-log-chart svg{display:block;width:100%;height:auto;max-height:none;overflow:visible}
-.pulse-log-meta{grid-template-columns:minmax(0,1.65fr) minmax(120px,1fr);gap:14px}
+.pulse-log-meta{grid-template-columns:minmax(0,1.95fr) minmax(108px,1fr);gap:14px}
 .pulse-exercise-column,.pulse-zone-column{min-width:0}
-.pulse-exercise-column>h4,.pulse-zone-column>h4{margin:0 0 8px;font-size:14px;line-height:1.35;font-weight:700;color:var(--text)}
-.pulse-exercise-column>span{font-size:14px;line-height:1.45}
-.pulse-exercise-column b{min-width:23px;height:23px;font-size:14px}
+.pulse-exercise-column>h4,.pulse-zone-column>h4{margin:0 0 8px;font-size:13px;line-height:1.35;font-weight:700;color:var(--text)}
+.pulse-exercise-column>span{font-size:12px;line-height:1.4}
+.pulse-exercise-column b{min-width:20px;height:20px;font-size:12px}
 .pulse-zone-column{padding-left:12px;border-left:1px solid var(--line-strong)}
 .pulse-zone-column .pulse-zone-legend{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
-.pulse-zone-column .pulse-zone-legend span{justify-content:flex-start;align-items:flex-start;white-space:normal;font-size:13px;line-height:1.4;padding:6px 8px;border-radius:8px}
+.pulse-zone-column .pulse-zone-legend span{justify-content:flex-start;align-items:flex-start;white-space:normal;font-size:12px;line-height:1.4;padding:5px 6px;border-radius:8px}
 .pulse-zone-column .pulse-zone-legend i{margin-top:3px}
-.pulse-zone-column>p{font-size:13px;line-height:1.45}
+.pulse-zone-column>p{font-size:12px;line-height:1.4}
 .pulse-zone-note{font-size:12px;line-height:1.5}
-.starter-disabled{opacity:1;filter:grayscale(1);background:var(--surface-2);border-color:var(--line);color:var(--muted);cursor:not-allowed}
-.starter-disabled .title,.starter-disabled .subtitle{color:var(--muted)}
-.starter-disabled::before{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(127,127,127,.10);pointer-events:none}
-.starter-disabled{position:relative;overflow:hidden}
+.starter-disabled{opacity:1;filter:none;cursor:not-allowed}
+.starter-disabled .title,.starter-disabled .subtitle{color:#9a9a9a}
 .reminder-time-grid>label{display:grid;grid-template-rows:minmax(3em,auto) auto;align-content:start;gap:4px;min-width:0}
 .reminder-time-grid>label>.field{display:flex;align-items:end;min-height:3em;margin:0;line-height:1.35}
 .workout-audio-settings{display:grid;gap:10px}
@@ -480,4 +478,11 @@ html[data-gp-platform="android"] .tracker-progress-fill{transition-duration:155m
 .assistant-profile-summary-values,.assistant-settings-profile .assistant-profile-summary-values{align-items:start;justify-items:start;text-align:left}
 .assistant-profile-summary-values>div{align-items:start;justify-items:start;text-align:left}
 .assistant-profile-summary-values span,.assistant-profile-summary-values strong{justify-self:start;text-align:left}
-@media(max-width:560px){.pulse-log-meta{grid-template-columns:minmax(0,1.65fr) minmax(118px,1fr);gap:10px}.pulse-zone-column{padding-left:9px}.pulse-zone-column .pulse-zone-legend span{font-size:12px;padding:5px 6px}.reminder-time-grid>label>.field{min-height:2.8em}}
+@media(max-width:560px){.pulse-log-meta{grid-template-columns:minmax(0,1.95fr) minmax(106px,1fr);gap:10px}.pulse-zone-column{padding-left:9px}.reminder-time-grid>label>.field{min-height:2.8em}}
+
+/* 2.3.13: widen the zone column slightly, restore chart presence, and separate report sections. */
+.pulse-log-meta{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.pulse-exercise-column>span{font-size:12px}
+.pulse-log-chart svg{max-height:none}
+.assistant-report-section>h2{font-size:21px;font-weight:700;line-height:1.3}
+@media(max-width:560px){.pulse-log-meta{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
