@@ -1,5 +1,25 @@
 export const WEIGHT_CHART_STEP_KG = 0.5;
 
+/** Build a smooth, time-proportional SVG path without sharp joins or overshoot. */
+export function smoothWeightPath(points) {
+  if (!Array.isArray(points) || !points.length) return '';
+  const n = value => Number(value).toFixed(2);
+  let path = `M ${n(points[0].x)} ${n(points[0].y)}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const previous = points[Math.max(0, i - 1)];
+    const start = points[i];
+    const end = points[i + 1];
+    const next = points[Math.min(points.length - 1, i + 2)];
+    const clampY = value => Math.max(Math.min(start.y, end.y), Math.min(Math.max(start.y, end.y), value));
+    const c1x = start.x + (end.x - previous.x) / 6;
+    const c2x = end.x - (next.x - start.x) / 6;
+    const c1y = clampY(start.y + (end.y - previous.y) / 6);
+    const c2y = clampY(end.y - (next.y - start.y) / 6);
+    path += ` C ${n(c1x)} ${n(c1y)} ${n(c2x)} ${n(c2y)} ${n(end.x)} ${n(end.y)}`;
+  }
+  return path;
+}
+
 const timestampFor = row => {
   const numeric = Number(row?.time);
   if (Number.isFinite(numeric) && numeric > 0) return numeric;
